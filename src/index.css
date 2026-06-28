@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-purple: #5B5BD6;
+  --dark-charcoal: #1C1C22;
+  --muted-grey: #6B6B76;
+  --light-bg: #F5F5F7;
+  --success-green: #1F8A5B;
+  --danger-red: #E5484D;
+  --chart-orange: #F79E43;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--light-bg)] text-[var(--dark-charcoal)] font-sans antialiased;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--light-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--muted-grey);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-purple);
+}
+
+/* Simple fade-in animations for a premium feel */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
