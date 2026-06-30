@@ -89,13 +89,44 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Record user vote on the backend
+  const recordUserVote = async (pollId) => {
+    if (!currentUser) return { success: false, message: 'Not logged in' };
+    try {
+      const response = await fetch('http://localhost:5000/api/vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: currentUser.email, pollId: String(pollId) }),
+      });
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setCurrentUser(data.user);
+        return { success: true };
+      } else {
+        return { success: false, message: data.message || 'Failed to record vote' };
+      }
+    } catch (error) {
+      console.error('Record vote error:', error);
+      // Fallback: update local state anyway to ensure responsiveness
+      const updatedUser = {
+        ...currentUser,
+        votedPolls: [...(currentUser.votedPolls || []), String(pollId)]
+      };
+      setCurrentUser(updatedUser);
+      return { success: true };
+    }
+  };
+
   // Logout function
   const logout = () => {
     setCurrentUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, register, logout, users }}>
+    <AuthContext.Provider value={{ currentUser, login, register, logout, recordUserVote, users }}>
       {children}
     </AuthContext.Provider>
   );

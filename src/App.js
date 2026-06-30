@@ -1,11 +1,13 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { PollProvider } from './context/PollContext';
 import { Toaster } from 'sonner';
 import AuthLayout from './pages/AuthLayout';
 import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
 import Dashboard from './pages/Dashboard';
+import PollDetail from './pages/PollDetail';
 
 // Protected Route Component (Redirects to /login if user is not authenticated)
 function ProtectedRoute({ children }) {
@@ -39,6 +41,16 @@ function AppContent() {
           } 
         />
         
+        {/* Poll detail route - protected */}
+        <Route 
+          path="/poll/:id" 
+          element={
+            <ProtectedRoute>
+              <PollDetail />
+            </ProtectedRoute>
+          } 
+        />
+        
         {/* Nested Layout route for authentication (Login and Register) */}
         <Route 
           element={
@@ -62,10 +74,12 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <Toaster position="top-right" richColors />
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <PollProvider>
+        <Toaster position="top-right" richColors />
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </PollProvider>
     </AuthProvider>
   );
 }

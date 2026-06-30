@@ -139,6 +139,54 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Route: POST /api/vote
+  if (url.pathname === '/api/vote' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk.toString();
+    });
+
+    req.on('end', async () => {
+      try {
+        const { email, pollId } = JSON.parse(body || '{}');
+
+        if (!email || !pollId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Email and pollId are required' }));
+          return;
+        }
+
+        const users = await readUsers();
+        const userIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
+
+        if (userIndex === -1) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'User not found' }));
+          return;
+        }
+
+        const user = users[userIndex];
+        if (!user.votedPolls) {
+          user.votedPolls = [];
+        }
+
+        const pollIdStr = String(pollId);
+        if (!user.votedPolls.includes(pollIdStr)) {
+          user.votedPolls.push(pollIdStr);
+          await writeUsers(users);
+        }
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, user }));
+      } catch (error) {
+        console.error('Error during record vote:', error);
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Internal server error' }));
+      }
+    });
+    return;
+  }
+
   // 404 Not Found
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ success: false, message: 'Not Found' }));

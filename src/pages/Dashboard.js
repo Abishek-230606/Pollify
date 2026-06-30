@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { polls as initialPolls } from '../polls';
+import { usePolls } from '../context/PollContext';
 import PollList from '../components/PollList';
 import Pagination from '../components/Pagination';
 import CreatePollModal from '../components/CreatePollModal';
@@ -11,9 +11,9 @@ import { toast } from 'sonner';
 // Dashboard component 
 export default function Dashboard() {
   const { currentUser, logout } = useAuth();
+  const { polls, createPoll, deletePoll } = usePolls();
   
   // Dashboard states
-  const [allPolls, setAllPolls] = useState(initialPolls);
   const [activeTab, setActiveTab] = useState('All Polls'); // 'All Polls' | 'My Polls' | 'Voted'
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,7 +30,7 @@ export default function Dashboard() {
 
   // Handle opening the delete confirmation modal
   const handleDeletePoll = (id) => {
-    const poll = allPolls.find((p) => p.id === id);
+    const poll = polls.find((p) => String(p.id) === String(id));
     if (poll) {
       setPollToDelete(poll);
     }
@@ -39,7 +39,7 @@ export default function Dashboard() {
   // Handle confirming the deletion from the modal
   const handleConfirmDelete = () => {
     if (pollToDelete) {
-      setAllPolls(allPolls.filter((p) => p.id !== pollToDelete.id));
+      deletePoll(pollToDelete.id);
       toast.success('Poll deleted successfully!');
       setPollToDelete(null);
     }
@@ -47,43 +47,18 @@ export default function Dashboard() {
 
   // Handle creating a new poll
   const handleCreatePoll = ({ question, options }) => {
-    // Generate Initials from current logged in user name
-    const initials = currentUser.fullName
-      ? currentUser.fullName
-          .split(' ')
-          .map((name) => name[0])
-          .join('')
-          .toUpperCase()
-      : 'U';
-
-    const newPoll = {
-      id: Date.now(),
+    createPoll({
       question,
-      creator: currentUser.fullName || 'User',
+      options,
+      creatorName: currentUser.fullName,
       creatorEmail: currentUser.email,
-      creatorInitials: initials,
-      votesCount: 0,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      status: 'ACTIVE',
-      options: options.map((opt, index) => ({
-        id: index + 1,
-        text: opt,
-        votes: 0,
-      })),
-      voters: [],
-    };
-
-    // Requirement: Console log the created poll
-    console.log('created a poll:', newPoll);
-
-    // Prepend new poll to list
-    setAllPolls([newPoll, ...allPolls]);
+    });
     toast.success('Poll created successfully!');
   };
 
   // Get filtered polls based on current Tab and Search Query
   const getFilteredPolls = () => {
-    let filtered = [...allPolls];
+    let filtered = [...polls];
 
     // 1. Filter by Active Tab
     if (activeTab === 'My Polls') {

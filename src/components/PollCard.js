@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { MoreHorizontal } from 'lucide-react';
 
 // Color mapping for user initials avatar
@@ -13,7 +15,13 @@ const getAvatarColors = (initials) => {
 };
 
 export default function PollCard({ poll, onDelete }) {
+  const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [showDelete, setShowDelete] = useState(false);
+
+  const userHasVoted = (poll.voters && poll.voters.includes(currentUser?.email)) ||
+                       (currentUser?.votedPolls && currentUser.votedPolls.includes(String(poll.id)));
+  const isClosed = poll.status === 'CLOSED' || userHasVoted;
 
   const handleDeleteClick = () => {
     onDelete(poll.id);
@@ -27,15 +35,15 @@ export default function PollCard({ poll, onDelete }) {
       
       {/* 1. Top row: Status Badge & Delete Toggle */}
       <div className="flex items-center justify-between mb-4">
-        {poll.status === 'ACTIVE' ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            ACTIVE
-          </span>
-        ) : (
+        {isClosed ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">
             <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
             CLOSED
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            ACTIVE
           </span>
         )}
 
@@ -99,9 +107,7 @@ export default function PollCard({ poll, onDelete }) {
         {/* Action Link */}
         <button 
           className="text-primary hover:underline font-bold text-xs flex items-center gap-0.5"
-          onClick={() => {
-            console.log("View poll details clicked for ID:", poll.id);
-          }}
+          onClick={() => navigate(`/poll/id=${poll.id}`)}
         >
           View →
         </button>

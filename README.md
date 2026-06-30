@@ -15,15 +15,19 @@ Pollify is a modern, responsive web application for creating, managing, and part
 - **Interactive Card Elements**:
   - Color-coded initials avatars representing the poll creators.
   - Inline option menus to quickly delete polls.
+  - Status badges dynamically updating based on user participation.
 - **Delete Confirmation Modal**: Fully styled confirmation dialog before permanently removing a poll.
 - **Pagination Grid**: Compact 3x2 card grid design with intuitive page navigation.
+- **Single Poll View**: Dedicated detail page routing (`/poll/id=:id` and `/poll/:id`) rendering voting choices for unvoted users or detailed results for voted users.
+- **Results Distribution Graph**: A beautifully animated Recharts Doughnut chart showing real-time votes distribution.
+- **Multi-User Backend Vote Tracking**: Connects to the Node.js server database (`users.json`) to persist voted poll IDs per-user, keeping active polls open globally for other participants.
 
 ---
 
 ## Tech Stack
 
-- **Frontend**: React, React Router (v6), Tailwind CSS, Lucide React (Icons), Zod (Validation), Sonner (Toasts).
-- **Backend (API)**: Node.js, Express.
+- **Frontend**: React, React Router (v6), Recharts (Graphs), Tailwind CSS, Lucide React (Icons), Zod (Validation), Sonner (Toasts).
+- **Backend (API)**: Pure Node.js (with JSON file database).
 
 ---
 
